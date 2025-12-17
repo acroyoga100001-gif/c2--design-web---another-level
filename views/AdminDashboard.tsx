@@ -351,8 +351,8 @@ const AdminDashboard: React.FC = () => {
 
     return (
         <div className="pt-32 pb-20 container mx-auto px-4 min-h-screen bg-gray-50 relative overflow-visible">
-            <div className="flex justify-between items-end mb-8 relative z-0 overflow-visible">
-                <div>
+            <div className="flex justify-between items-end mb-8 relative z-0 overflow-visible pb-20">
+                <div className="min-h-[160px] py-8">
                     <h1 className="text-4xl font-heading font-bold text-brand-dark">Admin Dashboard</h1>
                     <p className="text-gray-500 mt-2">System Status: <span className="text-green-500 font-bold">Online & Writable</span></p>
                 </div>
