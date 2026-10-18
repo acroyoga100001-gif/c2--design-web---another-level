@@ -40,3 +40,8 @@ CREATE INDEX IF NOT EXISTS idx_events_marketing_status ON events(marketing_statu
 
 
 
+
+
+
+
+

@@ -6,6 +6,8 @@ import { TICKET_PRICES as DEFAULT_PRICES, EVENTS as DEFAULT_EVENTS } from '../co
 import { calculateTimeStatus, calculateMarketingStatus } from '../utils/eventStatusCalculator';
 import { convertToISO, convertDateRangeToISO } from '../utils/dateConverter';
 
+export type Language = 'en' | 'no' | 'es';
+
 interface AppContextType {
   isAdmin: boolean;
   toggleAdmin: () => void;
@@ -15,6 +17,8 @@ interface AppContextType {
   addToCart: () => void;
   currentPage: PageView;
   setCurrentPage: (page: PageView) => void;
+  language: Language;
+  setLanguage: (lang: Language) => void;
   
   // Dynamic Views State
   currentViewId: string | null;
@@ -81,6 +85,30 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [cartCount, setCartCount] = useState(0);
   const [currentPage, setCurrentPage] = useState<PageView>('home');
   const [currentViewId, setViewId] = useState<string | null>(null);
+  
+  // Language state - default to English
+  const [language, setLanguageState] = useState<Language>('en');
+  
+  // Load language from localStorage on mount (client-side only)
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('al_language');
+      if (saved === 'en' || saved === 'no' || saved === 'es') {
+        setLanguageState(saved);
+      }
+    } catch (e) {
+      // Ignore errors
+    }
+  }, []);
+  
+  const setLanguage = (lang: Language) => {
+    setLanguageState(lang);
+    try {
+      localStorage.setItem('al_language', lang);
+    } catch (e) {
+      // Ignore errors if localStorage is not available
+    }
+  };
 
   // --- PERSISTENT STATE ---
   
@@ -325,7 +353,30 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   }, []);
 
   // --- ACTIONS ---
-  const toggleAdmin = () => setIsAdmin(prev => !prev);
+  const toggleAdmin = async () => {
+    if (!isAdmin) {
+      setIsAdmin(true);
+      return;
+    }
+
+    const { hasDirtyImageSlots, persistAllDirtyImageSlots } = await import('../utils/imageSlotRegistry');
+    if (hasDirtyImageSlots()) {
+      const shouldSave = window.confirm(
+        'Hay cambios en las imágenes. ¿Guardarlos en el servidor y bloquearlos con el candado?'
+      );
+      if (shouldSave) {
+        try {
+          await persistAllDirtyImageSlots();
+        } catch (error) {
+          console.error(error);
+          window.alert('No se pudieron guardar algunas imágenes. Sigue en modo administrador.');
+          return;
+        }
+      }
+    }
+
+    setIsAdmin(false);
+  };
   const toggleMobileView = () => setIsMobileView(prev => !prev);
   const addToCart = () => setCartCount(prev => prev + 1);
 
@@ -438,6 +489,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     <AppContext.Provider value={{
       isAdmin, toggleAdmin, isMobileView, toggleMobileView, cartCount, addToCart, currentPage, setCurrentPage,
       currentViewId, setViewId,
+      language, setLanguage,
       allPrices, updateTicketPrice, updateTicketLabel, addTicket, removeTicket,
       textContent, updateText, resetText,
       events, addEvent, updateEvent, deleteEvent, getEvent,

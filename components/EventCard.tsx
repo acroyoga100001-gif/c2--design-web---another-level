@@ -1,11 +1,10 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Calendar, MapPin, GripHorizontal, Edit3, Upload, Download } from 'lucide-react';
+import { ArrowRight, Calendar, MapPin, GripHorizontal } from 'lucide-react';
 import { Event, EventStatus, TimeStatus, MarketingStatus } from '../types';
 import SmartImage from './SmartImage';
-import { AIWebImageHandle } from './AIWebImage';
 
 interface EventCardProps {
   event: Event;
@@ -26,7 +25,6 @@ const EventCard: React.FC<EventCardProps> = ({ event, index, onDragStart, onDrag
   const isFullyBooked = event.marketingStatus === MarketingStatus.FULLY_BOOKED || event.status === EventStatus.FULLY_BOOKED;
   const [isDragging, setIsDragging] = useState(false);
   const [canDrag, setCanDrag] = useState(false);
-  const imageRef = useRef<AIWebImageHandle>(null);
 
   // Red Dot Indicator Logic
   const isLinkEmpty = !href && (!event.link || event.link === '#' || event.link.trim() === '');
@@ -136,42 +134,13 @@ const EventCard: React.FC<EventCardProps> = ({ event, index, onDragStart, onDrag
         )}
       </div>
 
-       {/* --- ADMIN CONTROLS (Restored White Buttons - Top Right) --- */}
-       {isAdmin && (
-        <div className="absolute top-4 right-4 z-50 flex gap-2 animate-[fadeIn_0.5s_ease-out]">
-            <button 
-                onClick={(e) => { e.stopPropagation(); imageRef.current?.openEditor(); }}
-                className="p-2 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-md border border-gray-200 transition-all hover:scale-105"
-                title="Edit Image"
-            >
-                <Edit3 size={14} />
-            </button>
-            <button 
-                onClick={(e) => { e.stopPropagation(); imageRef.current?.openUpload(); }}
-                className="p-2 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-md border border-gray-200 transition-all hover:scale-105"
-                title="Upload Image"
-            >
-                <Upload size={14} />
-            </button>
-            <button 
-                onClick={(e) => { e.stopPropagation(); imageRef.current?.downloadImage(); }}
-                className="p-2 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-md border border-gray-200 transition-all hover:scale-105"
-                title="Download Image"
-            >
-                <Download size={14} />
-            </button>
-        </div>
-      )}
-
       {/* Image Background */}
       <div className="absolute inset-0 z-0 bg-gray-100">
         <SmartImage 
-            ref={imageRef}
             src={event.imageUrl} 
             type="CARD"
             className={`w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 ${isPast ? 'grayscale opacity-60' : 'opacity-100'}`}
             alt={event.title}
-            hideDefaultButton={true} // Manual controls
             readOnly={!isAdmin}
         />
       </div>
@@ -252,6 +221,7 @@ const EventCard: React.FC<EventCardProps> = ({ event, index, onDragStart, onDrag
 };
 
 export default EventCard;
+
 
 
 

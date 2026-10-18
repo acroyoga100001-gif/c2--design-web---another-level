@@ -4,20 +4,31 @@ import React, { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Menu, X, ShoppingBag, ChevronDown, Lock, User, Monitor, Smartphone, Shield, ShieldOff, Bell } from 'lucide-react';
+import { Menu, X, ShoppingBag, ChevronDown, Lock, User, Monitor, Smartphone, Shield, ShieldOff, Bell, ChevronLeft, ChevronRight, Languages, Globe } from 'lucide-react';
 import { LOGO_URL } from '../constants';
 import { PageView, EventStatus, NavItem } from '../types';
 import { useAppContext } from '../context/AppContext';
 import NotificationsPanel from './NotificationsPanel';
+import { useBookEditor } from '@/context/BookEditorContext';
+import StepIndicator from './book-editor/StepIndicator';
 
 const Navbar: React.FC = () => {
   const router = useRouter();
   const pathname = usePathname();
-  const { cartCount, isMobileView, events, isAdmin, toggleAdmin, toggleMobileView, unreadNotificationsCount } = useAppContext();
+  const { cartCount, isMobileView, events, isAdmin, toggleAdmin, toggleMobileView, unreadNotificationsCount, language, setLanguage } = useAppContext();
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [languageDropdownOpen, setLanguageDropdownOpen] = useState(false);
+  const bookEditorState = useBookEditor();
+  const isBookEditorPage = pathname === '/services/make-book';
+  
+  const languageNames: Record<string, string> = {
+    'en': 'English',
+    'no': 'Norsk',
+    'es': 'Español'
+  };
 
   // Dynamic Navigation Logic: Get last 2 non-ended events
   const upcomingEvents = events
@@ -108,65 +119,67 @@ const Navbar: React.FC = () => {
   return (
     <nav
       className={`fixed top-0 left-0 w-full z-[100] transition-all duration-300 ease-in-out ${
-        isScrolled
+        isScrolled || isBookEditorPage
           ? 'bg-white/70 backdrop-blur-lg py-3 border-b border-white/20 shadow-sm'
           : 'bg-transparent py-6'
       }`}
     >
-      <div className="container mx-auto px-6 flex justify-between items-center relative">
-        {/* Logo and Switches Container */}
-        <div className="flex flex-col items-start gap-3">
-          <Link href="/" className="relative z-50 group block focus:outline-none">
-              <div className="relative">
-                  <Image 
-                      src={LOGO_URL} 
-                      alt="ANOTHER LEVEL" 
-                      width={200}
-                      height={56}
-                      className="h-12 md:h-14 w-auto object-contain brightness-0 opacity-80 group-hover:opacity-100 transition-opacity duration-300"
-                      priority
-                  />
-              </div>
-          </Link>
-          
-          {/* Admin/User and Mobile/Desktop Toggles - Outside menu, below logo */}
-          <div className="flex items-center gap-2">
-            {/* Admin/User Toggle */}
-            <button
-              onClick={toggleAdmin}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all text-xs ${
-                isAdmin 
-                  ? 'bg-red-500/10 border-red-500/30 text-red-600 hover:bg-red-500/20' 
-                  : 'bg-white/40 border-white/60 text-brand-dark hover:bg-brand-accent hover:border-brand-accent hover:text-white'
-              }`}
-              title={isAdmin ? 'Switch to User Mode' : 'Switch to Admin Mode'}
-            >
-              {isAdmin ? <Shield size={14} /> : <ShieldOff size={14} />}
-              <span className="font-heading font-bold uppercase tracking-wider hidden sm:inline">
-                {isAdmin ? 'Admin' : 'User'}
-              </span>
-            </button>
+      <div className={`container mx-auto px-6 flex flex-col ${isBookEditorPage && bookEditorState ? 'gap-4' : ''} relative`}>
+        {/* First Row: Logo, Menu, and Controls */}
+        <div className="flex justify-between items-center">
+          {/* Logo and Switches Container */}
+          <div className="flex flex-col items-start gap-3">
+            <Link href="/" className="relative z-50 group block focus:outline-none">
+                <div className="relative">
+                    <Image 
+                        src={LOGO_URL} 
+                        alt="ANOTHER LEVEL" 
+                        width={200}
+                        height={56}
+                        className="h-12 md:h-14 w-auto object-contain brightness-0 opacity-80 group-hover:opacity-100 transition-opacity duration-300"
+                        priority
+                    />
+                </div>
+            </Link>
+            
+            {/* Admin/User and Mobile/Desktop Toggles - Below logo */}
+            <div className="flex items-center gap-2">
+              {/* Admin/User Toggle */}
+              <button
+                onClick={toggleAdmin}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all text-xs ${
+                  isAdmin 
+                    ? 'bg-red-500/10 border-red-500/30 text-red-600 hover:bg-red-500/20' 
+                    : 'bg-white/40 border-white/60 text-brand-dark hover:bg-brand-accent hover:border-brand-accent hover:text-white'
+                }`}
+                title={isAdmin ? 'Switch to User Mode' : 'Switch to Admin Mode'}
+              >
+                {isAdmin ? <Shield size={14} /> : <ShieldOff size={14} />}
+                <span className="font-heading font-bold uppercase tracking-wider hidden sm:inline">
+                  {isAdmin ? 'Admin' : 'User'}
+                </span>
+              </button>
 
-            {/* Mobile/Desktop Toggle */}
-            <button
-              onClick={toggleMobileView}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all text-xs ${
-                isMobileView 
-                  ? 'bg-blue-500/10 border-blue-500/30 text-blue-600 hover:bg-blue-500/20' 
-                  : 'bg-white/40 border-white/60 text-brand-dark hover:bg-brand-accent hover:border-brand-accent hover:text-white'
-              }`}
-              title={isMobileView ? 'Switch to Desktop View' : 'Switch to Mobile View'}
-            >
-              {isMobileView ? <Smartphone size={14} /> : <Monitor size={14} />}
-              <span className="font-heading font-bold uppercase tracking-wider hidden sm:inline">
-                {isMobileView ? 'Mobile' : 'Desktop'}
-              </span>
-            </button>
+              {/* Mobile/Desktop Toggle */}
+              <button
+                onClick={toggleMobileView}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition-all text-xs ${
+                  isMobileView 
+                    ? 'bg-blue-500/10 border-blue-500/30 text-blue-600 hover:bg-blue-500/20' 
+                    : 'bg-white/40 border-white/60 text-brand-dark hover:bg-brand-accent hover:border-brand-accent hover:text-white'
+                }`}
+                title={isMobileView ? 'Switch to Desktop View' : 'Switch to Mobile View'}
+              >
+                {isMobileView ? <Smartphone size={14} /> : <Monitor size={14} />}
+                <span className="font-heading font-bold uppercase tracking-wider hidden sm:inline">
+                  {isMobileView ? 'Mobile' : 'Desktop'}
+                </span>
+              </button>
+            </div>
           </div>
-        </div>
 
-        {/* Desktop Menu - Hidden if isMobileView is true */}
-        <div className={`${isMobileView ? 'hidden' : 'hidden lg:flex'} items-center space-x-5 xl:space-x-7`}>
+          {/* Desktop Menu - Same line as logo */}
+          <div className={`${isMobileView ? 'hidden' : 'hidden lg:flex'} items-center space-x-5 xl:space-x-7`}>
           {dynamicNavItems.map((item) => (
             <div key={item.label} className="relative group/nav">
                 {!item.subItems ? (
@@ -229,15 +242,108 @@ const Navbar: React.FC = () => {
                 <span className="absolute top-0 right-0 w-3 h-3 bg-red-500 rounded-full animate-ping opacity-75"></span>
              )}
           </button>
+
+          {/* Language Selector - Always visible */}
+          <div className="relative flex items-center gap-2 ml-2 language-selector-container">
+            <div className="relative">
+              <button 
+                onClick={() => setLanguageDropdownOpen(!languageDropdownOpen)}
+                className="p-2 rounded-full hover:bg-white/20 text-brand-dark transition-colors flex items-center gap-1 font-heading font-bold text-xs"
+                title="Select Language"
+              >
+                <Globe size={18} />
+                <span className="hidden sm:inline">{languageNames[language]}</span>
+                <ChevronDown size={14} className={`transition-transform ${languageDropdownOpen ? 'rotate-180' : ''}`} />
+              </button>
+              
+              {/* Language Dropdown */}
+              {languageDropdownOpen && (
+                <div className="absolute right-0 top-full mt-2 w-40 bg-white/95 backdrop-blur-xl border border-brand-teal/10 rounded-lg shadow-xl z-50">
+                  <div className="p-1 flex flex-col gap-1">
+                    {(['en', 'no', 'es'] as const).map((lang) => (
+                      <button
+                        key={lang}
+                        onClick={() => {
+                          setLanguage(lang);
+                          setLanguageDropdownOpen(false);
+                        }}
+                        className={`text-left px-4 py-2 rounded-md text-sm font-sans transition-colors ${
+                          language === lang 
+                            ? 'bg-brand-accent/10 text-brand-accent font-bold' 
+                            : 'text-brand-dark hover:bg-brand-teal/5 hover:text-brand-teal'
+                        }`}
+                      >
+                        {languageNames[lang]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            
+            {/* Editor Restart Button - Only in editor */}
+            {isBookEditorPage && bookEditorState && bookEditorState.currentStep > 1 && (
+              <button 
+                onClick={bookEditorState.onRestart} 
+                className="text-xs text-brand-gray hover:text-brand-dark transition-colors bg-white/40 px-3 py-1 rounded-full font-heading"
+              >
+                {bookEditorState.translations?.nav?.restart || "Restart"}
+              </button>
+            )}
+          </div>
+
+          {/* Mobile Toggle - Shown if lg:hidden OR isMobileView is true */}
+          <button
+            className={`${isMobileView ? 'block' : 'lg:hidden'} relative z-50 text-brand-dark p-2 rounded-lg hover:bg-white/20 transition-colors ml-2`}
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+          </button>
+        </div>
         </div>
 
-        {/* Mobile Toggle - Shown if lg:hidden OR isMobileView is true */}
-        <button
-          className={`${isMobileView ? 'block' : 'lg:hidden'} relative z-50 text-brand-dark p-2 rounded-lg hover:bg-white/20 transition-colors`}
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        >
-          {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
-        </button>
+        {/* Editor Step Indicator - Show when in editor, below main menu */}
+        {isBookEditorPage && bookEditorState && (
+          <div className="w-full flex items-center gap-2 px-2 mt-2 border-t border-brand-accent/20 pt-2">
+            <button 
+              onClick={() => bookEditorState.onStepNavigation('BACK')} 
+              disabled={!bookEditorState.canGoBack}
+              className={`
+                p-2 sm:p-3 rounded-full border transition-all duration-200 flex-shrink-0 shadow-sm
+                ${bookEditorState.canGoBack 
+                  ? 'bg-white/60 border-brand-accent/30 text-brand-dark hover:bg-brand-accent hover:text-white hover:border-brand-accent cursor-pointer active:scale-95' 
+                  : 'bg-white/30 border-transparent text-brand-gray cursor-not-allowed opacity-50'
+                }
+              `}
+              title={bookEditorState.translations?.nav?.back || "Go Back"}
+            >
+              <ChevronLeft size={20} strokeWidth={2.5} />
+            </button>
+            
+            <div className="flex-1 overflow-hidden">
+              <StepIndicator 
+                currentStepIndex={bookEditorState.visualStepIndex} 
+                onStepClick={(idx) => bookEditorState.onStepNavigation(idx)}
+                labels={bookEditorState.translations?.steps || ["Start", "Title", "Persona", "Structure", "Generation", "Export"]}
+              />
+            </div>
+
+            <button 
+              onClick={() => bookEditorState.onStepNavigation('FORWARD')} 
+              disabled={!bookEditorState.canGoForward}
+              className={`
+                p-2 sm:p-3 rounded-full border transition-all duration-200 flex-shrink-0 shadow-sm
+                ${bookEditorState.canGoForward 
+                  ? 'bg-white/60 border-brand-accent/30 text-brand-dark hover:bg-brand-accent hover:text-white hover:border-brand-accent cursor-pointer active:scale-95' 
+                  : 'bg-white/30 border-transparent text-brand-gray cursor-not-allowed opacity-50'
+                }
+              `}
+              title={bookEditorState.translations?.nav?.next || "Next Step"}
+            >
+              <ChevronRight size={20} strokeWidth={2.5} />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Mobile Menu Overlay */}

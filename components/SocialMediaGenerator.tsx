@@ -1,11 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { EventMarketing } from '../types';
 import { rewriteTextWithAI } from '../utils/textGenerator';
 import { getBaseStyleString } from '../utils/imageStyleConfig';
-import { Sparkles, Copy, Facebook, Mail, RefreshCw, Palette, Instagram, FileText, Download, QrCode, Upload, X, Link as LinkIcon, Edit3 } from 'lucide-react';
+import { Sparkles, Copy, Facebook, Mail, RefreshCw, Palette, Instagram, FileText, Download, QrCode, Upload, X, Link as LinkIcon } from 'lucide-react';
 import { LOGO_URL } from '../constants';
-import AIWebImage, { AIWebImageHandle } from './AIWebImage';
+import AIWebImage from './AIWebImage';
+import { applyEventToMarketing, applyFacilitatorsToMarketing } from '../utils/dataInheritance';
 
 // Dynamic imports for libraries added to importmap
 // @ts-ignore
@@ -53,75 +54,58 @@ const SocialMediaGenerator: React.FC = () => {
     const [customQrImage, setCustomQrImage] = useState<string | null>(null);
     
     // Refs for image editing controls
-    const fbEventImageRef = useRef<AIWebImageHandle>(null);
-    const fbPostImageRef = useRef<AIWebImageHandle>(null);
-    const igReelImageRef = useRef<AIWebImageHandle>(null);
-    const storyImageRef = useRef<AIWebImageHandle>(null);
 
     const selectedEvent = events.find(e => e.id === selectedEventId);
     const mData = selectedEvent?.marketing || {};
 
-    // --- 1. PROTOCOL X: AUTOMATIC DATA FILLING ---
+    // --- 1. PROTOCOL X: AUTOMATIC DATA FILLING (Dynamic Inheritance System) ---
     useEffect(() => {
         if (selectedEvent) {
             const currentM = selectedEvent.marketing || {};
             
-            // Auto-detect Facilitator Names
-            const facilitatorNames = selectedEvent.facilitatorIds
-                ?.map(id => facilitators.find(f => f.id === id)?.name)
-                .filter(Boolean)
-                .join(' & ') || "";
-
-            // Determine classification
-            let classification: EventMarketing['classification'] = currentM.classification || 'actividad';
-            if (!currentM.classification) {
+            // Apply inheritance from Event to Marketing (using dynamic rules)
+            const marketingFromEvent = applyEventToMarketing(selectedEvent, currentM);
+            
+            // Apply inheritance from Facilitators to Marketing
+            const finalMarketing = applyFacilitatorsToMarketing(
+                selectedEvent.facilitatorIds || [],
+                facilitators,
+                marketingFromEvent
+            );
+            
+            // Determine classification (keep existing logic)
+            let classification: EventMarketing['classification'] = finalMarketing.classification || 'actividad';
+            if (!finalMarketing.classification) {
                 const titleLower = selectedEvent.title.toLowerCase();
                 if (titleLower.includes('festival')) classification = 'festival';
                 else if (titleLower.includes('party')) classification = 'fiesta';
                 else if (titleLower.includes('workshop')) classification = 'workshop';
                 else if (titleLower.includes('training')) classification = 'training';
             }
-
-            // Only autofill missing fields
+            
+            // Set defaults for fields not covered by inheritance rules
             const newMData: EventMarketing = {
-                ...currentM,
-                // Core Vars
-                eventName: currentM.eventName || selectedEvent.title,
-                eventType: currentM.eventType || selectedEvent.subtitle || 'Event',
-                dateFormatted: currentM.dateFormatted || formatDateForDisplay(selectedEvent.date),
-                dateFull: currentM.dateFull || formatDateFullFB(selectedEvent.date),
-                startTime: currentM.startTime || selectedEvent.startTime || '18:00',
-                endTime: currentM.endTime || selectedEvent.endTime || '21:00',
-                city: currentM.city || extractCity(selectedEvent.location),
-                locationFull: currentM.locationFull || selectedEvent.address || selectedEvent.location,
-                availability: currentM.availability || (selectedEvent.status === 'UPCOMING' ? 'Available' : 'limited spots'),
-                qrCodeUrl: currentM.qrCodeUrl || currentM.registrationUrl || `https://anotherlevel.no/events/${selectedEvent.id}/`,
-                logoUrl: currentM.logoUrl || LOGO_URL,
+                ...finalMarketing,
                 classification: classification,
+                availability: finalMarketing.availability || (selectedEvent.status === 'UPCOMING' ? 'Available' : 'limited spots'),
+                qrCodeUrl: finalMarketing.qrCodeUrl || finalMarketing.registrationUrl || `https://anotherlevel.no/events/${selectedEvent.id}/`,
+                logoUrl: finalMarketing.logoUrl || LOGO_URL,
+                registrationUrl: finalMarketing.registrationUrl || `https://anotherlevel.no/events/${selectedEvent.id}/`,
+                facebookPageUrl: finalMarketing.facebookPageUrl || "https://www.facebook.com/connection.another.level/",
                 
-                // Content Defaults
-                facilitatorName: currentM.facilitatorName || facilitatorNames,
-                programSchedule: currentM.programSchedule || selectedEvent.program || "",
-                workshopDetails: currentM.workshopDetails || selectedEvent.description || "",
-                priceTiers: currentM.priceTiers || selectedEvent.priceInfo || "",
-                foodDrinksInfo: currentM.foodDrinksInfo || selectedEvent.foodInfo || "",
-                registrationUrl: currentM.registrationUrl || `https://anotherlevel.no/events/${selectedEvent.id}/`,
-                facebookPageUrl: currentM.facebookPageUrl || "https://www.facebook.com/connection.another.level/",
+                // Defaults for AI Gen fields (only if empty)
+                limitedSpotsDesc: finalMarketing.limitedSpotsDesc || "Join us for a transformative experience. Spots are limited.",
+                emailPreContactInfo: finalMarketing.emailPreContactInfo || "connection@anotherlevel.no",
+                emailPreGuidelinesTitle: finalMarketing.emailPreGuidelinesTitle || "Guidelines",
+                emailPreClothingPolicy: finalMarketing.emailPreClothingPolicy || "Comfortable clothes for movement.",
+                emailPreAttachmentsInfo: finalMarketing.emailPreAttachmentsInfo || "No attachments for this event.",
                 
-                // Defaults for AI Gen fields
-                limitedSpotsDesc: currentM.limitedSpotsDesc || "Join us for a transformative experience. Spots are limited.",
-                emailPreContactInfo: currentM.emailPreContactInfo || "connection@anotherlevel.no",
-                emailPreGuidelinesTitle: currentM.emailPreGuidelinesTitle || "Guidelines",
-                // Fill newly requested fields if empty
-                emailPreClothingPolicy: currentM.emailPreClothingPolicy || "Comfortable clothes for movement.",
-                emailPreAttachmentsInfo: currentM.emailPreAttachmentsInfo || "No attachments for this event.",
-                
-                // Post Event Defaults (PROTOCOL X UPDATE)
-                emailPostSubject: currentM.emailPostSubject || `Thank you for joining ${selectedEvent.title}!`,
-                urlCommunityGroup: currentM.urlCommunityGroup || "https://www.facebook.com/groups/anotherlevelcommunity",
-                emailPostContactInfo: currentM.emailPostContactInfo || "connection@anotherlevel.no",
-                emailPostClosingMessage: currentM.emailPostClosingMessage || "We hope to see you at the next level.",
-                emailPostAttachmentsInfo: currentM.emailPostAttachmentsInfo || "Photos from the event will be shared in the community group."
+                // Post Event Defaults
+                emailPostSubject: finalMarketing.emailPostSubject || `Thank you for joining ${selectedEvent.title}!`,
+                urlCommunityGroup: finalMarketing.urlCommunityGroup || "https://www.facebook.com/groups/anotherlevelcommunity",
+                emailPostContactInfo: finalMarketing.emailPostContactInfo || "connection@anotherlevel.no",
+                emailPostClosingMessage: finalMarketing.emailPostClosingMessage || "We hope to see you at the next level.",
+                emailPostAttachmentsInfo: finalMarketing.emailPostAttachmentsInfo || "Photos from the event will be shared in the community group."
             };
 
             // Check if we actually changed anything to avoid infinite loop
@@ -650,7 +634,7 @@ Prepárate para una experiencia única donde [DESCRIPCION_CORTA]. Este es tu mom
                 ))}
             </div>
 
-            <div className="flex-1 overflow-y-auto bg-white p-6 md:p-8 h-[800px]">
+            <div className="flex-1 overflow-y-auto bg-white p-6 md:p-8 min-h-[800px]">
                 
                 {/* --- TAB 1: INPUTS --- */}
                 {activeTab === 'inputs' && (
@@ -802,35 +786,8 @@ Prepárate para una experiencia única donde [DESCRIPCION_CORTA]. Este es tu mom
                             <h3 className="font-bold text-blue-900 mb-4 flex items-center gap-2"><Facebook size={18}/> FB EVENT</h3>
                             <div className="grid md:grid-cols-2 gap-6">
                                 <div className="bg-white rounded-lg border border-gray-200 relative">
-                                    {/* ADMIN CONTROLS */}
-                                    {isAdmin && (
-                                        <div className="absolute top-4 right-4 z-50 flex gap-2 animate-[fadeIn_0.5s_ease-out]">
-                                            <button 
-                                                onClick={(e) => { e.stopPropagation(); fbEventImageRef.current?.openEditor(); }}
-                                                className="p-2 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-md border border-gray-200 transition-all hover:scale-105"
-                                                title="Edit Image"
-                                            >
-                                                <Edit3 size={14} />
-                                            </button>
-                                            <button 
-                                                onClick={(e) => { e.stopPropagation(); fbEventImageRef.current?.openUpload(); }}
-                                                className="p-2 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-md border border-gray-200 transition-all hover:scale-105"
-                                                title="Upload Image"
-                                            >
-                                                <Upload size={14} />
-                                            </button>
-                                            <button 
-                                                onClick={(e) => { e.stopPropagation(); fbEventImageRef.current?.downloadImage(); }}
-                                                className="p-2 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-md border border-gray-200 transition-all hover:scale-105"
-                                                title="Download Image"
-                                            >
-                                                <Download size={14} />
-                                            </button>
-                                        </div>
-                                    )}
                                     <div className="aspect-[120/62] w-full bg-gray-100 overflow-hidden rounded-lg">
-                                        <AIWebImage 
-                                            ref={fbEventImageRef}
+                                        <AIWebImage
                                             type="FB_EVENT"
                                             description={generatePrompt('fb_event')}
                                             className="w-full h-full object-cover"
@@ -857,35 +814,8 @@ Prepárate para una experiencia única donde [DESCRIPCION_CORTA]. Este es tu mom
                             <h3 className="font-bold text-indigo-900 mb-4 flex items-center gap-2"><Facebook size={18}/> FB POST</h3>
                             <div className="grid md:grid-cols-2 gap-6">
                                 <div className="bg-white rounded-lg border border-gray-200 relative">
-                                    {/* ADMIN CONTROLS */}
-                                    {isAdmin && (
-                                        <div className="absolute top-4 right-4 z-50 flex gap-2 animate-[fadeIn_0.5s_ease-out]">
-                                            <button 
-                                                onClick={(e) => { e.stopPropagation(); fbPostImageRef.current?.openEditor(); }}
-                                                className="p-2 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-md border border-gray-200 transition-all hover:scale-105"
-                                                title="Edit Image"
-                                            >
-                                                <Edit3 size={14} />
-                                            </button>
-                                            <button 
-                                                onClick={(e) => { e.stopPropagation(); fbPostImageRef.current?.openUpload(); }}
-                                                className="p-2 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-md border border-gray-200 transition-all hover:scale-105"
-                                                title="Upload Image"
-                                            >
-                                                <Upload size={14} />
-                                            </button>
-                                            <button 
-                                                onClick={(e) => { e.stopPropagation(); fbPostImageRef.current?.downloadImage(); }}
-                                                className="p-2 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-md border border-gray-200 transition-all hover:scale-105"
-                                                title="Download Image"
-                                            >
-                                                <Download size={14} />
-                                            </button>
-                                        </div>
-                                    )}
                                     <div className="aspect-square w-full bg-gray-100 overflow-hidden rounded-lg">
-                                        <AIWebImage 
-                                            ref={fbPostImageRef}
+                                        <AIWebImage
                                             type="FB_POST"
                                             description={generatePrompt('post')}
                                             className="w-full h-full object-cover"
@@ -912,35 +842,8 @@ Prepárate para una experiencia única donde [DESCRIPCION_CORTA]. Este es tu mom
                             <h3 className="font-bold text-pink-900 mb-4 flex items-center gap-2"><Instagram size={18}/> IG REEL</h3>
                             <div className="grid md:grid-cols-2 gap-6">
                                 <div className="bg-white rounded-lg border border-gray-200 relative">
-                                    {/* ADMIN CONTROLS */}
-                                    {isAdmin && (
-                                        <div className="absolute top-4 right-4 z-50 flex gap-2 animate-[fadeIn_0.5s_ease-out]">
-                                            <button 
-                                                onClick={(e) => { e.stopPropagation(); igReelImageRef.current?.openEditor(); }}
-                                                className="p-2 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-md border border-gray-200 transition-all hover:scale-105"
-                                                title="Edit Image"
-                                            >
-                                                <Edit3 size={14} />
-                                            </button>
-                                            <button 
-                                                onClick={(e) => { e.stopPropagation(); igReelImageRef.current?.openUpload(); }}
-                                                className="p-2 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-md border border-gray-200 transition-all hover:scale-105"
-                                                title="Upload Image"
-                                            >
-                                                <Upload size={14} />
-                                            </button>
-                                            <button 
-                                                onClick={(e) => { e.stopPropagation(); igReelImageRef.current?.downloadImage(); }}
-                                                className="p-2 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-md border border-gray-200 transition-all hover:scale-105"
-                                                title="Download Image"
-                                            >
-                                                <Download size={14} />
-                                            </button>
-                                        </div>
-                                    )}
                                     <div className="aspect-[9/16] w-full bg-gray-100 overflow-hidden rounded-lg">
-                                        <AIWebImage 
-                                            ref={igReelImageRef}
+                                        <AIWebImage
                                             type="IG_REEL"
                                             description={generatePrompt('reel')}
                                             className="w-full h-full object-cover"
@@ -967,35 +870,8 @@ Prepárate para una experiencia única donde [DESCRIPCION_CORTA]. Este es tu mom
                             <h3 className="font-bold text-purple-900 mb-4 flex items-center gap-2"><Instagram size={18}/> STORY</h3>
                             <div className="grid md:grid-cols-2 gap-6">
                                 <div className="bg-white rounded-lg border border-gray-200 relative">
-                                    {/* ADMIN CONTROLS */}
-                                    {isAdmin && (
-                                        <div className="absolute top-4 right-4 z-50 flex gap-2 animate-[fadeIn_0.5s_ease-out]">
-                                            <button 
-                                                onClick={(e) => { e.stopPropagation(); storyImageRef.current?.openEditor(); }}
-                                                className="p-2 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-md border border-gray-200 transition-all hover:scale-105"
-                                                title="Edit Image"
-                                            >
-                                                <Edit3 size={14} />
-                                            </button>
-                                            <button 
-                                                onClick={(e) => { e.stopPropagation(); storyImageRef.current?.openUpload(); }}
-                                                className="p-2 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-md border border-gray-200 transition-all hover:scale-105"
-                                                title="Upload Image"
-                                            >
-                                                <Upload size={14} />
-                                            </button>
-                                            <button 
-                                                onClick={(e) => { e.stopPropagation(); storyImageRef.current?.downloadImage(); }}
-                                                className="p-2 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-md border border-gray-200 transition-all hover:scale-105"
-                                                title="Download Image"
-                                            >
-                                                <Download size={14} />
-                                            </button>
-                                        </div>
-                                    )}
                                     <div className="aspect-[9/16] w-full bg-gray-100 overflow-hidden rounded-lg">
-                                        <AIWebImage 
-                                            ref={storyImageRef}
+                                        <AIWebImage
                                             type="STORY"
                                             description={generatePrompt('story')}
                                             className="w-full h-full object-cover"
@@ -1021,46 +897,48 @@ Prepárate para una experiencia única donde [DESCRIPCION_CORTA]. Este es tu mom
 
                  {/* --- TAB 4 & 5: EMAILS --- */}
                  {['email-pre', 'email-post'].includes(activeTab) && (
-                     <div className="flex flex-col lg:flex-row gap-6 h-full animate-fade-in">
-                         {/* Controls */}
-                         <div className="lg:w-1/3 space-y-6">
-                             <div className="bg-white border border-gray-200 p-6 rounded-xl shadow-sm">
-                                 <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-                                     <Mail size={18}/> {activeTab === 'email-pre' ? 'Pre-Event Email' : 'Post-Event Email'}
-                                 </h3>
-                                 
-                                 {activeTab === 'email-pre' && (
-                                     <div className="mb-4">
-                                         <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">Template Type</label>
-                                         <div className="p-3 bg-gray-50 rounded border border-gray-200 font-mono text-sm">
-                                             {mData.classification || 'actividad'}
+                     <div className="max-w-7xl mx-auto animate-fade-in w-full">
+                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                             {/* Controls */}
+                             <div className="lg:col-span-1 space-y-6">
+                                 <div className="bg-white border border-gray-200 p-6 rounded-xl shadow-sm">
+                                     <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
+                                         <Mail size={18}/> {activeTab === 'email-pre' ? 'Pre-Event Email' : 'Post-Event Email'}
+                                     </h3>
+                                     
+                                     {activeTab === 'email-pre' && (
+                                         <div className="mb-4">
+                                             <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">Template Type</label>
+                                             <div className="p-3 bg-gray-50 rounded border border-gray-200 font-mono text-sm">
+                                                 {mData.classification || 'actividad'}
+                                             </div>
                                          </div>
+                                     )}
+
+                                     <div className="mb-6">
+                                         <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">Subject Line</label>
+                                         <input 
+                                            className="w-full p-2 border rounded bg-gray-50 text-sm" 
+                                            readOnly 
+                                            value={activeTab === 'email-pre' ? mData.emailPreSubject : mData.emailPostSubject} 
+                                        />
+                                         <button onClick={() => copyToClipboard(activeTab === 'email-pre' ? mData.emailPreSubject || '' : mData.emailPostSubject || '')} className="text-xs text-brand-accent mt-1 hover:underline">Copy Subject</button>
                                      </div>
-                                 )}
 
-                                 <div className="mb-6">
-                                     <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">Subject Line</label>
-                                     <input 
-                                        className="w-full p-2 border rounded bg-gray-50 text-sm" 
-                                        readOnly 
-                                        value={activeTab === 'email-pre' ? mData.emailPreSubject : mData.emailPostSubject} 
-                                    />
-                                     <button onClick={() => copyToClipboard(activeTab === 'email-pre' ? mData.emailPreSubject || '' : mData.emailPostSubject || '')} className="text-xs text-brand-accent mt-1 hover:underline">Copy Subject</button>
+                                     <button 
+                                        onClick={() => copyToClipboard(generateEmailHTML(activeTab === 'email-pre' ? 'pre' : 'post'))}
+                                        className="w-full py-3 bg-brand-accent text-white rounded-lg font-bold shadow-lg hover:bg-brand-accent/90 flex items-center justify-center gap-2"
+                                     >
+                                         <Copy size={18}/> Copy HTML Code
+                                     </button>
                                  </div>
-
-                                 <button 
-                                    onClick={() => copyToClipboard(generateEmailHTML(activeTab === 'email-pre' ? 'pre' : 'post'))}
-                                    className="w-full py-3 bg-brand-accent text-white rounded-lg font-bold shadow-lg hover:bg-brand-accent/90 flex items-center justify-center gap-2"
-                                 >
-                                     <Copy size={18}/> Copy HTML Code
-                                 </button>
                              </div>
-                         </div>
 
-                         {/* Preview */}
-                         <div className="lg:w-2/3 bg-gray-100 rounded-xl border border-gray-300 p-8 overflow-hidden flex flex-col">
-                             <div className="bg-white shadow-2xl rounded mx-auto max-w-[600px] h-full w-full overflow-y-auto">
-                                 <div dangerouslySetInnerHTML={{ __html: generateEmailHTML(activeTab === 'email-pre' ? 'pre' : 'post') }} />
+                             {/* Preview */}
+                             <div className="lg:col-span-2 bg-gray-100 rounded-xl border border-gray-300 p-8">
+                                 <div className="bg-white shadow-2xl rounded mx-auto max-w-[600px] w-full min-h-[600px] overflow-y-auto">
+                                     <div dangerouslySetInnerHTML={{ __html: generateEmailHTML(activeTab === 'email-pre' ? 'pre' : 'post') }} />
+                                 </div>
                              </div>
                          </div>
                      </div>

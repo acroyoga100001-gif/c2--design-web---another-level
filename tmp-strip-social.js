@@ -1,0 +1,15 @@
+const fs = require('fs');
+const p = require('path').join(__dirname, 'components', 'SocialMediaGenerator.tsx');
+let t = fs.readFileSync(p, 'utf8');
+const before = t.length;
+t = t.replace(/\r?\n\s*\{\/\* ADMIN CONTROLS \*\/\}\r?\n\s*\{isAdmin && \(\r?\n\s*<div className="absolute top-4 right-4 z-50 flex gap-2 animate-\[fadeIn_0\.5s_ease-out\]">[\s\S]*?<\/div>\r?\n\s*\)\}/g, '');
+t = t.replace("import React, { useState, useEffect, useRef } from 'react';", "import React, { useState, useEffect } from 'react';");
+t = t.replace(', Edit3 } from', ' } from');
+t = t.replace("import AIWebImage, { AIWebImageHandle } from './AIWebImage';", "import AIWebImage from './AIWebImage';");
+t = t.replace(/    const fbEventImageRef = useRef<AIWebImageHandle>\(null\);\r?\n    const fbPostImageRef = useRef<AIWebImageHandle>\(null\);\r?\n    const igReelImageRef = useRef<AIWebImageHandle>\(null\);\r?\n    const storyImageRef = useRef<AIWebImageHandle>\(null\);\r?\n/, '');
+t = t.replace(/\s*ref=\{fbEventImageRef\}/g, '');
+t = t.replace(/\s*ref=\{fbPostImageRef\}/g, '');
+t = t.replace(/\s*ref=\{igReelImageRef\}/g, '');
+t = t.replace(/\s*ref=\{storyImageRef\}/g, '');
+fs.writeFileSync(p, t);
+console.log('removed chars', before - t.length);

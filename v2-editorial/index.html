@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="https://upload.wikimedia.org/wikipedia/commons/4/47/React.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Another Level Technologies</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Magnum Opus Export Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://unpkg.com/docx@8.5.0/build/index.js"></script>
+    <!-- PDF.js for parsing uploaded manuscripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+      var pdfjsLib = window['pdfjs-dist/build/pdf'];
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                // Using CSS variables to handle swapping
+                50: 'var(--brand-50)', 
+                100: 'var(--brand-100)',
+                200: 'var(--brand-200)',
+                300: 'var(--brand-300)',
+                400: 'var(--brand-400)',
+                500: 'var(--brand-500)',
+                600: 'var(--brand-600)',
+                700: 'var(--brand-700)',
+                800: 'var(--brand-800)',
+                900: 'var(--brand-900)', 
+                950: 'var(--brand-950)',
+              },
+              accent: {
+                DEFAULT: 'var(--accent)',
+                hover: 'var(--accent-hover)',
+              },
+            },
+            fontFamily: {
+              serif: ['Merriweather', 'serif'],
+              sans: ['Inter', 'sans-serif'],
+              rounded: ['Quicksand', 'sans-serif'],
+            }
+          }
+        }
+      }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        /* LIGHT MODE DEFAULT (Warm Stone) */
+        --brand-50: #292524;  /* Text Main (Dark) */
+        --brand-100: #44403c; /* Headings */
+        --brand-200: #57534e; /* Secondary */
+        --brand-300: #78716c; /* Muted */
+        --brand-400: #a8a29e; /* Icons */
+        --brand-500: #d6d3d1; /* Borders */
+        --brand-600: #e7e5e4;
+        --brand-700: #f0f0f0;
+        --brand-800: #f5f5f4; /* Cards */
+        --brand-900: #fafaf9; /* Background */
+        --brand-950: #ffffff; /* Pure White */
+        
+        --accent: #d97706; /* Amber 600 */
+        --accent-hover: #b45309;
+      }
+
+      .dark {
+        /* DARK MODE (Midnight) */
+        --brand-50: #fafaf9;  /* Text Main (Light) */
+        --brand-100: #f5f5f4;
+        --brand-200: #e7e5e4;
+        --brand-300: #d6d3d1;
+        --brand-400: #a8a29e;
+        --brand-500: #57534e; /* Borders */
+        --brand-600: #44403c;
+        --brand-700: #292524;
+        --brand-800: #1c1917; /* Cards */
+        --brand-900: #0c0a09; /* Background */
+        --brand-950: #000000;
+        
+        --accent: #f59e0b; /* Amber 500 */
+        --accent-hover: #d97706;
+      }
+
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--brand-900);
+        color: var(--brand-50);
+        transition: background-color 0.3s, color 0.3s;
+        min-height: 100vh;
+      }
+      /* Fix for Inputs/Selects in Dark Mode to ensure they aren't transparent/unreadable */
+      input, select, textarea {
+        background-color: var(--brand-800);
+        color: var(--brand-50);
+        border-color: var(--brand-500);
+      }
+      .book-font {
+        font-family: 'Merriweather', serif;
+      }
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--brand-900); 
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--brand-500); 
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--brand-400); 
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>

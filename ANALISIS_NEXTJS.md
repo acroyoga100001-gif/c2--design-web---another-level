@@ -396,3 +396,8 @@ export default function robots(): MetadataRoute.Robots {
 **Estado:** ⚠️ Requiere optimizaciones importantes para aprovechar al máximo Next.js
 
 
+
+
+
+
+

@@ -110,3 +110,8 @@ export function getBaseStyleString(type: string = "CARD"): string {
   ].filter(Boolean).join(". ");
 }
 
+
+
+
+
+

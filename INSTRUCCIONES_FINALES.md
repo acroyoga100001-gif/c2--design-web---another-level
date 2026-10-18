@@ -96,3 +96,8 @@ Tu proyecto está **100% listo** para subirse a GitHub. Solo necesitas:
 3. Hacer push del código
 
 ¡Todo está configurado y listo! 🚀
+
+
+
+
+

@@ -625,3 +625,8 @@ export default async function EventPage({
 4. **TypeScript:** Asegúrate de que todos los tipos estén correctos después de los cambios.
 
 
+
+
+
+
+

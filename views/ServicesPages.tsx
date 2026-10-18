@@ -185,6 +185,23 @@ export const HolisticTherapyPage: React.FC = () => {
     );
 };
 
+export const MakeBookPage: React.FC = () => {
+    const MakeBookEditor = React.lazy(() => import('@/components/book-editor/MakeBookEditor').then(m => ({ default: m.default })));
+    
+    return (
+        <React.Suspense fallback={
+            <div className="flex items-center justify-center min-h-screen">
+                <div className="text-center">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-accent mx-auto mb-4"></div>
+                    <p className="text-brand-gray">Loading editor...</p>
+                </div>
+            </div>
+        }>
+            <MakeBookEditor />
+        </React.Suspense>
+    );
+};
+
 export const WorkshopsPage: React.FC = () => {
     return (
         <EventPageWrapper>

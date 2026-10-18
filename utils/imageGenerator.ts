@@ -150,6 +150,20 @@ async function performApiCall(type: string, description: string, referenceImage?
 
 // --- MAIN EXPORTED FUNCTION ---
 
+export async function getCachedWebImage(
+  type: string,
+  description: string
+): Promise<GenImageResult | null> {
+  const cacheKey = `${type}-${description}-noref`;
+  if (memoryCache[cacheKey]) return memoryCache[cacheKey];
+  const dbResult = await getImageFromDB(cacheKey);
+  if (dbResult) {
+    memoryCache[cacheKey] = dbResult;
+    return dbResult;
+  }
+  return null;
+}
+
 export async function generateWebImage(
   type: string, 
   description: string, 

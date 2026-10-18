@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Open_Sans, Playfair_Display } from 'next/font/google';
 import './globals.css';
 import { AppProvider } from '@/context/AppContext';
+import { BookEditorProvider } from '@/context/BookEditorContext';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import Chatbot from '@/components/Chatbot';
@@ -35,12 +36,14 @@ export default function RootLayout({
     <html lang="en" className={`${openSans.variable} ${playfair.variable}`}>
       <body className="font-sans">
         <AppProvider>
-          <div className="relative font-sans selection:bg-brand-accent selection:text-white bg-[#F7FAFC]">
-            <Navbar />
-            <main>{children}</main>
-            <Footer />
-            <Chatbot />
-          </div>
+          <BookEditorProvider>
+            <div className="relative font-sans selection:bg-brand-accent selection:text-white bg-[#F7FAFC]">
+              <Navbar />
+              <main>{children}</main>
+              <Footer />
+              <Chatbot />
+            </div>
+          </BookEditorProvider>
         </AppProvider>
       </body>
     </html>

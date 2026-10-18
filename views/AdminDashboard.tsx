@@ -7,10 +7,12 @@ import { rewriteTextWithAI } from '../utils/textGenerator';
 import { generateFacebookEventText } from '../utils/facebookGenerator';
 import { getCategories, saveCategories, addCategory, updateCategory, deleteCategory, CategoryInfo } from '../utils/eventCategories';
 import { calculateTimeStatus, calculateMarketingStatus } from '../utils/eventStatusCalculator';
-import { Plus, Copy, Save, Trash2, Calendar, Users, BarChart3, Globe, Edit, Download, FileText, Sparkles, Share2, Link as LinkIcon, ExternalLink, RefreshCw, CheckCircle, ArrowRight, Tag } from 'lucide-react';
+import { Plus, Copy, Save, Trash2, Calendar, Users, BarChart3, Globe, Edit, Download, FileText, Sparkles, Share2, Link as LinkIcon, ExternalLink, RefreshCw, CheckCircle, ArrowRight, Tag, GitBranch } from 'lucide-react';
 import SmartImage from '../components/SmartImage';
 import SocialMediaGenerator from '../components/SocialMediaGenerator';
 import SmartText from '../components/SmartText';
+import { DataInheritanceFlowchart } from '../components/DataInheritanceFlowchart';
+import { DataInheritanceEditor } from '../components/DataInheritanceEditor';
 
 // InputGroup moved outside component to prevent re-creation on every render (fixes focus loss)
 const InputGroup = React.memo(({ label, value, onChange, textarea = false, onAI }: any) => (
@@ -55,7 +57,9 @@ const AdminDashboard: React.FC = () => {
         textContent, updateText
     } = useAppContext();
 
-    const [activeTab, setActiveTab] = useState<'events' | 'facilitators' | 'registrations' | 'stats' | 'socials' | 'categories'>('events');
+    const [activeTab, setActiveTab] = useState<'events' | 'facilitators' | 'registrations' | 'stats' | 'socials' | 'categories' | 'inheritance'>('events');
+    const [editingInheritanceRule, setEditingInheritanceRule] = useState<any>(null);
+    const [inheritanceRefreshTrigger, setInheritanceRefreshTrigger] = useState(0);
     const [editingEvent, setEditingEvent] = useState<Event | null>(null);
     const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
     
@@ -159,7 +163,7 @@ const AdminDashboard: React.FC = () => {
             timeStatus: initialTimeStatus, // Auto-calculated status
             marketingStatus: initialMarketingStatus, // Auto-calculated status
             marketing: {
-                classification: 'actividad',
+                classification: 'activity',
                 eventName: '',
                 eventType: ''
             }
@@ -364,13 +368,14 @@ const AdminDashboard: React.FC = () => {
                     { id: 'categories', labelId: 'tab_categories', defaultLabel: '1. CATEGORIES', icon: <Tag size={18} /> },
                     { id: 'events', labelId: 'tab_events', defaultLabel: '2. EVENTS', icon: <Calendar size={18} /> },
                     { id: 'socials', labelId: 'tab_socials', defaultLabel: '3. MARKETING', icon: <Share2 size={18} /> },
-                    { id: 'facilitators', labelId: 'tab_facilitators', defaultLabel: '4. FACILITATORS EDITION', icon: <Users size={18} /> },
-                    { id: 'registrations', labelId: 'tab_registrations', defaultLabel: '5. EVENT REGISTRATIONS', icon: <FileText size={18} /> },
+                    { id: 'facilitators', labelId: 'tab_facilitators', defaultLabel: '4. FACILITATORS', icon: <Users size={18} /> },
+                    { id: 'registrations', labelId: 'tab_registrations', defaultLabel: '5. REGISTRATIONS', icon: <FileText size={18} /> },
                     { id: 'stats', labelId: 'tab_stats', defaultLabel: '6. STATISTICS', icon: <BarChart3 size={18} /> },
+                    { id: 'inheritance', labelId: 'tab_inheritance', defaultLabel: '7. HERENCIAS', icon: <GitBranch size={18} /> },
                 ].map(tab => (
                     <button
                         key={tab.id}
-                        onClick={() => { setActiveTab(tab.id as any); setEditingEvent(null); setEditingCategory(null); setIsCreatingCategory(false); }}
+                        onClick={() => { setActiveTab(tab.id as any); setEditingEvent(null); setEditingCategory(null); setIsCreatingCategory(false); setShowInheritanceEditor(false); }}
                         className={`flex items-center gap-2 px-5 py-3 rounded-t-lg font-bold transition-all whitespace-nowrap relative z-50 ${activeTab === tab.id ? 'bg-white border-x border-t border-gray-200 text-brand-accent shadow-sm translate-y-[1px]' : 'text-gray-500 hover:bg-gray-100'}`}
                     >
                         {tab.icon} <SmartText id={tab.labelId} defaultText={tab.defaultLabel} />
@@ -894,7 +899,31 @@ const AdminDashboard: React.FC = () => {
                     <SocialMediaGenerator />
                 )}
 
-                {/* --- 4. FACILITATORS EDITION --- */}
+                {/* --- 7. HERENCIAS (DATA INHERITANCE) --- */}
+                {activeTab === 'inheritance' && (
+                    <div className="animate-fade-in">
+                        <DataInheritanceFlowchart 
+                            onEdit={(rule) => setEditingInheritanceRule(rule)}
+                            onCreate={() => setEditingInheritanceRule('new')}
+                            refreshTrigger={inheritanceRefreshTrigger}
+                        />
+                        {editingInheritanceRule !== null && (
+                            <DataInheritanceEditor 
+                                rule={editingInheritanceRule === 'new' ? null : editingInheritanceRule}
+                                onClose={() => {
+                                    setEditingInheritanceRule(null);
+                                    setInheritanceRefreshTrigger(prev => prev + 1);
+                                }}
+                                onSave={() => {
+                                    setEditingInheritanceRule(null);
+                                    setInheritanceRefreshTrigger(prev => prev + 1);
+                                }}
+                            />
+                        )}
+                    </div>
+                )}
+
+                {/* --- 4. FACILITATORS --- */}
                 {activeTab === 'facilitators' && (
                     <div className="animate-fade-in">
                         <div className="flex justify-between items-center mb-8">
@@ -945,12 +974,12 @@ const AdminDashboard: React.FC = () => {
                     </div>
                 )}
 
-                {/* --- 5. EVENT REGISTRATIONS --- */}
+                {/* --- 5. REGISTRATIONS --- */}
                 {activeTab === 'registrations' && (
                     <div className="animate-fade-in">
                          <div className="flex justify-between mb-6 items-end">
                             <div>
-                                <h2 className="text-xl font-bold">Event Registrations</h2>
+                                <h2 className="text-xl font-bold">Registrations</h2>
                                 <p className="text-sm text-gray-500">Track payments and attendees.</p>
                             </div>
                             <div className="flex gap-2">

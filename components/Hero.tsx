@@ -1,56 +1,21 @@
 'use client';
 
-import React, { useRef } from 'react';
-import { ChevronDown, ArrowRight, Edit3, Upload, Download } from 'lucide-react';
+import React from 'react';
+import { ChevronDown, ArrowRight } from 'lucide-react';
 import SmartImage from './SmartImage';
 import SmartText from './SmartText'; // Imported SmartText
 import { HERO_BG } from '../constants';
-import { AIWebImageHandle } from './AIWebImage';
-import { useAppContext } from '../context/AppContext';
 
 const Hero: React.FC = () => {
-  const { isAdmin } = useAppContext();
-  const imageRef = useRef<AIWebImageHandle>(null);
-
   return (
     <section className="relative w-full h-screen overflow-hidden flex items-center group/hero">
-      
-      {/* ADMIN CONTROLS */}
-      {isAdmin && (
-        <div className="absolute top-28 right-4 z-50 flex flex-col gap-2 animate-[fadeIn_0.5s_ease-out]">
-            <button 
-                onClick={(e) => { e.stopPropagation(); imageRef.current?.openEditor(); }}
-                className="p-3 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-lg border border-gray-200 transition-all hover:scale-105"
-                title="Edit Image"
-            >
-                <Edit3 size={18} />
-            </button>
-            <button 
-                onClick={(e) => { e.stopPropagation(); imageRef.current?.openUpload(); }}
-                className="p-3 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-lg border border-gray-200 transition-all hover:scale-105"
-                title="Upload Image"
-            >
-                <Upload size={18} />
-            </button>
-            <button 
-                onClick={(e) => { e.stopPropagation(); imageRef.current?.downloadImage(); }}
-                className="p-3 bg-white hover:bg-gray-100 text-brand-dark rounded-full shadow-lg border border-gray-200 transition-all hover:scale-105"
-                title="Download Image"
-            >
-                <Download size={18} />
-            </button>
-        </div>
-      )}
-
       {/* Background Image Wrapper */}
       <div className="absolute inset-0 z-0 bg-tone-teal">
          <SmartImage 
-            ref={imageRef}
             src={HERO_BG}
             type="HERO"
             className="w-full h-full object-cover transform scale-105"
             alt="Hero Background"
-            hideDefaultButton={true}
          />
       </div>
       

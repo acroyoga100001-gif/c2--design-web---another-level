@@ -25,3 +25,8 @@ export async function translateText(text: string, from: 'es' | 'en' = 'es', to: 
   }
 }
 
+
+
+
+
+

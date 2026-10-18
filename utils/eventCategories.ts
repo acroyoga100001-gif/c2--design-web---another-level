@@ -68,6 +68,36 @@ const INITIAL_CATEGORIES: CategoryInfo[] = [
     name: 'PRIVATE SESSION',
     displayName: 'Private Session',
     description: 'Individual and personalized sessions'
+  },
+  {
+    id: 'parties',
+    name: 'PARTIES',
+    displayName: 'Party',
+    description: 'Social and connection events'
+  },
+  {
+    id: 'workshops',
+    name: 'WORKSHOPS',
+    displayName: 'Workshop',
+    description: 'Educational and experiential workshops'
+  },
+  {
+    id: 'activity',
+    name: 'ACTIVITY',
+    displayName: 'Activity',
+    description: 'Group activities and experiences'
+  },
+  {
+    id: 'classes',
+    name: 'CLASSES',
+    displayName: 'Classes',
+    description: 'Regular classes and educational sessions'
+  },
+  {
+    id: 'private-sessions',
+    name: 'PRIVATE SESSIONS',
+    displayName: 'Private Sessions',
+    description: 'Individual and personalized sessions'
   }
 ];
 
